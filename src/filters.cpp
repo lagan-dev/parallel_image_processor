@@ -483,6 +483,12 @@ void sobel(std::vector<TYPE>& output, const Image& input, ThreadPool& pool,
   auto width = input.getWidth();
   auto channels = input.getChannels();
   auto input_data_ptr = input.getData();
+  
+  // Validate the output buffer size
+  auto input_size = static_cast<size_t>(height) * width * channels;
+  if (input_size != output.size()) {
+    throw std::invalid_argument("Invalid output buffer size!!");
+  }
 
   // Allocate a temporary buffer to store intermediate results
   std::vector<double> temp_buffer(height * width * channels);
