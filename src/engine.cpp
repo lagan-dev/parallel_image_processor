@@ -296,7 +296,11 @@ int main(int argc, char** argv) {
   ThreadPool pool(num_threads);
 
   Image in_img;
-  in_img.load(args.input_path);
+  if (!in_img.load(args.input_path)) {
+    std::cerr << "Error: Image could not load input image: " << args.input_path
+              << '\n';
+    return 1;
+  }
 
   int out_channels = in_img.getChannels();
   if (args.filter == FilterType::GrayScale) {
