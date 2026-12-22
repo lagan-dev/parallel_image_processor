@@ -198,3 +198,15 @@ TEST(GrayscaleTest, SupportsSingleChannelInput) {
   const std::vector<uint8_t> output = ReadImageBytes(dst);
   EXPECT_EQ(output, image);
 }
+
+TEST(GrayscaleTest, RejectsTwoChannelInput) {
+  std::vector<uint8_t> image = {10, 20, 30, 40};
+
+  Image src(2, 1, 2);
+  CopyToImage(src, image);
+
+  Image dst(2, 1, 1);
+  ThreadPool pool(4);
+
+  EXPECT_THROW(grayscale(dst, src, pool, 4), std::invalid_argument);
+}

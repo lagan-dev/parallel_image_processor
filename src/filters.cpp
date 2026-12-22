@@ -24,9 +24,9 @@ void grayscale(Image& dst, const Image& src, ThreadPool& pool,
 
   auto channels = src.getChannels();
 
-  if (channels < 1 || channels > 4) {
+  if (channels != 1 && channels != 3 && channels != 4) {
     throw std::invalid_argument(
-        "Unsupported number of channels. Must be 1, 2, 3, or 4.");
+        "Unsupported number of channels. Must be 1, 3, or 4.");
   }
 
   auto height = src.getHeight();
