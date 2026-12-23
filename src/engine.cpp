@@ -351,7 +351,12 @@ int main(int argc, char** argv) {
   // runfilter or benchmark as per the given mode
   if (!args.benchmark) {
     std::cout << "Running filter: " << toString(args.filter) << std::endl;
-    runFilter();
+    try {
+      runFilter();
+    } catch (const std::exception& e) {
+      std::cerr << "Error: " << e.what() << '\n';
+      return 1;
+    }
     std::cout << "Saving image...";
     out_img.save(args.output_path);
     std::cout << "Done!" << std::endl;
@@ -367,7 +372,12 @@ int main(int argc, char** argv) {
 
   for (int i = 0; i < kRuns; i++) {
     auto start = std::chrono::steady_clock::now();
-    runFilter();
+    try {
+      runFilter();
+    } catch (const std::exception& e) {
+      std::cerr << "Error: " << e.what() << '\n';
+      return 1;
+    }
     auto end = std::chrono::steady_clock::now();
     std::chrono::duration<double, std::milli> elapsed = end - start;
 

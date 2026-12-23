@@ -210,3 +210,22 @@ TEST(GrayscaleTest, RejectsTwoChannelInput) {
 
   EXPECT_THROW(grayscale(dst, src, pool, 4), std::invalid_argument);
 }
+
+// Issue 22, negative test
+TEST(GrayscaleTest, RejectsIncorrectOutputSize) {
+  constexpr int width = 3;
+  constexpr int height = 1;
+  constexpr int channels = 3;
+
+  std::vector<uint8_t> image(width * height * channels, 0);
+  Image src(width, height, channels);
+  CopyToImage(src, image);
+
+  ThreadPool pool(4);
+
+  Image undersized_dst(width - 1, height, 1);
+  EXPECT_THROW(grayscale(undersized_dst, src, pool, 4), std::invalid_argument);
+
+  Image oversized_dst(width + 1, height, 1);
+  EXPECT_THROW(grayscale(oversized_dst, src, pool, 4), std::invalid_argument);
+}
