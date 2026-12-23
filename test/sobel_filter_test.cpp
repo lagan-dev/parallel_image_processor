@@ -360,3 +360,21 @@ TEST(SobelTest, RejectsZeroGradientVector) {
       sobel<double>(output, src, pool, 4, 0, 0, 3, 1.0, 0.0, BORDER_REFLECT),
       std::invalid_argument);
 }
+
+TEST(SobelTest, RejectsIncorrectOutputSize) {
+  constexpr int width = 3;
+  constexpr int height = 3;
+  constexpr int channels = 3;
+
+  Image src(width, height, channels);
+  ThreadPool pool(4);
+  const size_t expected_size = width * height * channels;
+
+  std::vector<double> undersized_output(expected_size - 1);
+  EXPECT_THROW(sobel<double>(undersized_output, src, pool, 4, 1, 0, 3),
+               std::invalid_argument);
+
+  std::vector<double> oversized_output(expected_size + 1);
+  EXPECT_THROW(sobel<double>(oversized_output, src, pool, 4, 1, 0, 3),
+               std::invalid_argument);
+}

@@ -23,14 +23,19 @@ void grayscale(Image& dst, const Image& src, ThreadPool& pool,
   // ----> Grayscale = (0.299 × R) + (0.587 × G) + (0.114 × B)
 
   auto channels = src.getChannels();
-
-  if (channels < 1 || channels > 4) {
-    throw std::invalid_argument(
-        "Unsupported number of channels. Must be 1, 2, 3, or 4.");
-  }
-
   auto height = src.getHeight();
   auto width = src.getWidth();
+
+  if (channels != 1 && channels != 3 && channels != 4) {
+    throw std::invalid_argument(
+        "Unsupported number of channels. Must be 1, 3, or 4.");
+  }
+
+  // Validate output buffer size
+  if (dst.getSize() != static_cast<std::size_t>(width) * height) {
+    throw std::invalid_argument("Error: Invalid output buffer size!!");
+  }
+
   auto input_data = src.getData();
   auto out_data = dst.getDataMutable();
 
@@ -483,6 +488,12 @@ void sobel(std::vector<TYPE>& output, const Image& input, ThreadPool& pool,
   auto width = input.getWidth();
   auto channels = input.getChannels();
   auto input_data_ptr = input.getData();
+  
+  // Validate the output buffer size
+  auto input_size = static_cast<size_t>(height) * width * channels;
+  if (input_size != output.size()) {
+    throw std::invalid_argument("Invalid output buffer size!!");
+  }
 
   // Allocate a temporary buffer to store intermediate results
   std::vector<double> temp_buffer(height * width * channels);

@@ -1,6 +1,7 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -34,6 +35,10 @@ class Image {
   void printImageInfo() const;
 
   std::string get_extension(const std::string& file);
+
+  std::size_t getSize() const {
+    return (static_cast<std::size_t>(width) * height * channels);
+  };
 
   // Define accessor methods
   int getWidth() const {
