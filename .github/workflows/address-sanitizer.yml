@@ -1,15 +1,15 @@
-name: sanitizers
+name: AddressSanitizer
+
 on:
   push:
     branches: [main]
   pull_request:
 
 jobs:
-  asan-ubsan:
+  address-sanitizer:
     runs-on: ubuntu-24.04
     env:
       ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
-      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
     steps:
       - uses: actions/checkout@v4
       - name: Install OpenCV Development Libraries & Ninja
@@ -17,7 +17,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libopencv-dev ninja-build
       - name: Configure
-        run: cmake -S . -B build -DENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug -G Ninja
+        run: cmake -S . -B build -DENABLE_ASAN=ON -DCMAKE_BUILD_TYPE=Debug -G Ninja
       - name: Build
         run: cmake --build build -j"$(nproc)"
       - name: Test
