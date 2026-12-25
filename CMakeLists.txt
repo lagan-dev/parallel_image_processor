@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(BUILD_TESTS "Build the test suite" ON)
+option(ENABLE_ASAN "Build the AddressSanitizer" OFF)
 
 set(OPT_FLAGS -O3)
 
@@ -15,6 +16,14 @@ set(SOURCES
     src/engine.cpp
     src/threadpool.cpp
 )
+
+if(ENABLE_ASAN)
+    add_compile_options(-fsanitize=address)
+    add_link_options(-fsanitize=address)
+    set(OPT_FLAGS -O1)
+else()
+    set(OPT_FLAGS -O3)
+endif()
 
 add_library(filters_lib src/filters.cpp src/image.cpp src/threadpool.cpp)
 target_include_directories(filters_lib PUBLIC include)
