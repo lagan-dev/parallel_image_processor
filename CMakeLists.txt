@@ -7,38 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(BUILD_TESTS "Build the test suite" ON)
-option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
-option(ENABLE_UBSAN "Build with UndefinedBehaviorSanitizer" OFF)
-option(ENABLE_TSAN "Build with ThreadSanitizer" OFF)
-option(ENABLE_SANITIZERS "Build with ASan and UBSan (legacy option)" OFF)
 
-if(ENABLE_SANITIZERS)
-    set(ENABLE_ASAN ON)
-    set(ENABLE_UBSAN ON)
-endif()
-
-if(ENABLE_TSAN AND (ENABLE_ASAN OR ENABLE_UBSAN))
-    message(FATAL_ERROR "ThreadSanitizer cannot be combined with ASan or UBSan")
-endif()
-
-set(SANITIZER_FLAGS)
-if(ENABLE_ASAN)
-    list(APPEND SANITIZER_FLAGS -fsanitize=address)
-endif()
-if(ENABLE_UBSAN)
-    list(APPEND SANITIZER_FLAGS -fsanitize=undefined -fno-sanitize-recover=all)
-endif()
-if(ENABLE_TSAN)
-    list(APPEND SANITIZER_FLAGS -fsanitize=thread)
-endif()
-
-if(SANITIZER_FLAGS)
-    add_compile_options(${SANITIZER_FLAGS} -fno-omit-frame-pointer -g -O1)
-    add_link_options(${SANITIZER_FLAGS})
-    set(OPT_FLAGS -O1)
-else()
-    set(OPT_FLAGS -O3)
-endif()
+set(OPT_FLAGS -O3)
 
 set(SOURCES
     src/image.cpp

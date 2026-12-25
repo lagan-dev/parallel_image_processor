@@ -1,0 +1,22 @@
+name: ci
+
+on: [push]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install OpenCV Development Libraries & Ninja
+      runs: |
+        sudo apt-get update
+        sudo apt-get install -y ninja-build libopencv-dev
+
+    - name: Configure CMake
+      runs: cmake -B build -S .
+
+    - name: Run all tests
+      runs: ctest --test-dir build --output-on-failure
