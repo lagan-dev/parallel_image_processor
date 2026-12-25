@@ -1,15 +1,33 @@
 name: ci
 
-on: [push]
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 jobs:
   build:
-    name: build (${{matrix.compiler}})
+    name: ${{matrix.compiler}}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        compiler: [g++, clang++]
+        include:
+          - name: build (g++)
+            compiler: g++
+            flags: ""
+
+          - name: build (clang++)
+            compiler: clang++
+            flags: ""
+
+          - name: build (asan-hbsan)
+            compiler: clang++
+            flags: "-DENABLE_ASAN=ON -DENABLE_UBSAN=ON"
+
+          - name: build (tsan)
+            compiler: clang++
+            flags: "-DENABLE_TSAN=ON"
 
     steps:
       - uses: actions/checkout@v4
@@ -20,47 +38,7 @@ jobs:
           sudo apt-get install -y ninja-build libopencv-dev
 
       - name: Configure CMake
-        run: cmake -B build -S . -G Ninja -DCMAKE_CXX_COMPILER=${{matrix.compiler}}
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Run all tests
-        run: ctest --test-dir build --output-on-failure --no-tests=error
-
-  asan-ubsan:
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install OpenCV Development Libraries & Ninja
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build libopencv-dev
-
-      - name: Configure CMake
-        run: cmake -B build -S . -G Ninja -DENABLE_ASAN=ON -DENABLE_UBSAN=ON -DCMAKE_CXX_COMPILER=clang++
-
-      - name: Build
-        run: cmake --build build
-
-      - name: Run all tests
-        run: ctest --test-dir build --output-on-failure --no-tests=error
-
-  tsan:
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install OpenCV Development Libraries & Ninja
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build libopencv-dev
-
-      - name: Configure CMake
-        run: cmake -B build -S . -G Ninja -DENABLE_TSAN=ON -DCMAKE_CXX_COMPILER=clang++
+        run: cmake -B build -S . -G Ninja -DCMAKE_CXX_COMPILER=${{matrix.compiler}} ${{matrix.flags}}
 
       - name: Build
         run: cmake --build build
