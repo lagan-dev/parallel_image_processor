@@ -21,9 +21,9 @@ jobs:
         run: cmake --build build
 
       - name: Run all tests
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure --no-tests=error
 
-  asan:
+  asan-ubsan:
     runs-on: ubuntu-24.04
 
     steps:
@@ -35,10 +35,30 @@ jobs:
           sudo apt-get install -y ninja-build libopencv-dev
 
       - name: Configure CMake
-        run: cmake -B build -S . -G Ninja -DENABLE_ASAN=ON
+        run: cmake -B build -S . -G Ninja -DENABLE_ASAN=ON -DENABLE_UBSAN=ON
 
       - name: Build
         run: cmake --build build
 
       - name: Run all tests
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  tsan:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenCV Development Libraries & Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libopencv-dev
+
+      - name: Configure CMake
+        run: cmake -B build -S . -G Ninja -DENABLE_TSAN=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Run all tests
+        run: ctest --test-dir build --output-on-failure --no-tests=error
