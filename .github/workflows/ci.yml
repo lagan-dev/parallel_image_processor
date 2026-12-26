@@ -21,7 +21,7 @@ jobs:
             compiler: clang++
             flags: ""
 
-          - name: build (asan-hbsan)
+          - name: build (asan-ubsan)
             compiler: clang++
             flags: "-DENABLE_ASAN=ON -DENABLE_UBSAN=ON"
 
